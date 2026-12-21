@@ -1,0 +1,12 @@
+import 'dotenv/config';
+import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
+import {connect,User,ClassRoom,Subject,Attendance} from './models.js';
+import {validPassword} from './domain.js';
+if(process.env.NODE_ENV==='production')throw Error('Demo seeding is disabled in production.');
+const pw=process.env.DEMO_PASSWORD;if(!validPassword(pw))throw Error('Set DEMO_PASSWORD in .env (8+ characters).');
+try{await connect();const passwordHash=await bcrypt.hash(pw,12);for(const s of [{code:'OOP',name:'Object-Oriented Programming'},{code:'CN',name:'Computer Networks'},{code:'DBMS',name:'Database Management'}])await Subject.updateOne({code:s.code},{$setOnInsert:s},{upsert:true});
+for(const c of [{code:'CSE-1',name:'Computer Science 1',section:'A',course:'BSc CS',subjects:['OOP','CN','DBMS']},{code:'CSE-9',name:'Computer Science 9',section:'B',course:'BSc CS',subjects:['OOP','CN']}])await ClassRoom.updateOne({code:c.code},{$setOnInsert:c},{upsert:true});
+const users=[{code:'A001',name:'Demo Admin',email:'admin@ams.example',role:'admin'},{code:'T001',name:'Demo Teacher',email:'teacher@ams.example',role:'teacher',assignments:[{classCode:'CSE-1',subjectCode:'OOP'},{classCode:'CSE-1',subjectCode:'CN'}]},{code:'S001',name:'Demo Student',email:'student@ams.example',role:'student',classCode:'CSE-1'},{code:'S002',name:'Sample Student Two',email:'student2@ams.example',role:'student',classCode:'CSE-1'},{code:'S003',name:'Sample Student Three',email:'student3@ams.example',role:'student',classCode:'CSE-1'}];for(const u of users)await User.updateOne({code:u.code},{$setOnInsert:{...u,passwordHash,active:true,approved:true}},{upsert:true});
+const students=await User.find({code:{$in:['S001','S002','S003']},role:'student',classCode:'CSE-1'});for(let i=1;i<=5;i++){const date=`2026-12-0${i===5?7:i}`;await Attendance.updateOne({classCode:'CSE-1',subjectCode:'OOP',date},{$setOnInsert:{classCode:'CSE-1',subjectCode:'OOP',date,teacherCode:'T001',records:students.map((u,j)=>({studentCode:u.code,studentName:u.name,status:u.code==='S001'?['Present','Present','Present','Absent','Late'][i-1]:['Present','Absent','Present'][(i+j)%3]}))}},{upsert:true});}
+console.log('Demo data ready. Existing records and passwords were not overwritten.');console.log('Admin: admin@ams.example | Teacher: teacher@ams.example | Student: student@ams.example');}catch(e){console.error(e.message);process.exitCode=1;}finally{await mongoose.disconnect();}

@@ -1,0 +1,16 @@
+AMS — QUICK START (WINDOWS)
+
+1. Install Node.js LTS (22.12+) and MongoDB Community Server (as a service) if missing.
+2. Extract the entire ZIP. Start the MongoDB service.
+3. Double-click START_AMS.bat. It installs packages if needed, seeds demo records and starts the app.
+4. Open http://localhost:5173 after Vite starts. Keep the console open.
+
+Demo accounts (select corresponding role):
+Admin: admin@ams.example
+Teacher: teacher@ams.example
+Student: student@ams.example
+Initial password for each: Demo@12345
+
+To test: keep the app running, double-click RUN_TESTS.bat. It runs unit tests and API smoke tests on the demo database. Follow docs/FINAL-TESTING.md for manual tests, screenshots and usability feedback. Do not enter unobserved results in the Excel workbook.
+
+The app is not hosted online. The launcher is intended for Windows and has not been executed on Windows in the creation environment. The eight source unit tests passed; live application tests remain to be run. See README.md for full setup and troubleshooting.

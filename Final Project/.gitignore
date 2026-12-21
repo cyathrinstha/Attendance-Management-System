@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+# Assignment files may contain invitation links or contact details; review before sharing.
+docs/*.pptx
+docs/*.xlsx
+docs/*.docx

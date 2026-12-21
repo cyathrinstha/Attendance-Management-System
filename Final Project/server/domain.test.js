@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {summarize,validDate,completeRoster,csvCell,validEmail,validPassword} from './domain.js';
+const rows=(...s)=>s.map(status=>({status}));
+test('8 of 10 classes is 80 percent',()=>assert.equal(summarize(rows(...Array(8).fill('Present'),'Absent','Absent')).percentage,80));
+test('late policy is configurable',()=>{assert.equal(summarize(rows('Present','Late','Absent')).percentage,66.67);assert.equal(summarize(rows('Present','Late','Absent'),{countLate:false}).percentage,33.33);});
+test('zero classes is no percentage',()=>assert.equal(summarize([]).percentage,null));
+test('eligibility threshold',()=>{assert.equal(summarize(rows('Present','Present','Present','Absent')).eligible,true);assert.equal(summarize(rows('Present','Absent')).eligible,false);});
+test('calendar date validation',()=>{assert.equal(validDate('2026-02-30'),false);assert.equal(validDate('2024-02-29'),true);assert.equal(validDate('2026-2-01'),false);});
+test('complete unique roster',()=>{assert.equal(completeRoster(['S1','S2'],[{studentCode:'S1',status:'Present'},{studentCode:'S2',status:'Late'}]),true);assert.equal(completeRoster(['S1','S2'],[{studentCode:'S1',status:'Present'},{studentCode:'S1',status:'Absent'}]),false);assert.equal(completeRoster(['S1'],[{studentCode:'S1',status:'Unknown'}]),false);});
+test('CSV quoting and formula protection',()=>{assert.equal(csvCell('a"b'),'"a""b"');assert.equal(csvCell('=1+1'),'"\'=1+1"');});
+test('account validation',()=>{assert.equal(validEmail('bad'),false);assert.equal(validEmail('a@b.example'),true);assert.equal(validPassword('short'),false);assert.equal(validPassword('Demo@12345'),true);assert.equal(validPassword('a'.repeat(73)),false);});
